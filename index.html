@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Glow up assessment Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,Arial;}
+body{background:#f5f7fa}
+
+/* LOGIN */
+#loginPage{
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:
+linear-gradient(rgba(0,0,0,0.65),rgba(0,0,0,0.65)),
+url("https://images.unsplash.com/photo-1507842217343-583bb7270b66");
+background-size:cover;
+background-position:center;
+}
+.login-box{
+background:white;padding:30px;border-radius:12px;width:380px;
+box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+.login-box h2{text-align:center;color:#1a237e;margin-bottom:20px}
+.login-box input,select{
+width:100%;padding:12px;margin:8px 0;border-radius:6px;border:1px solid #ccc;
+}
+.btn{
+background:linear-gradient(135deg,#1a237e,#283593);
+color:white;border:none;padding:12px 20px;border-radius:25px;cursor:pointer;width:100%;
+font-size:16px;
+}
+.btn:hover{opacity:0.9}
+
+/* HEADER */
+header{
+background:#1a237e;
+color:white;
+padding:12px 20px;
+justify-content:space-between;
+align-items:center;
+position:sticky;
+top:0;
+z-index:10;
+display:none;   /* ✅ header hidden on login page */
+}
+
+
+/* MAIN */
+#mainApp{display:none;padding:20px}
+
+/* SUBJECTS */
+.subjects{
+display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;
+}
+.card{
+background:
+linear-gradient(rgba(0,0,0,0.65),rgba(0,0,0,0.65)),
+url("https://images.unsplash.com/photo-1507842217343-583bb7270b66");
+background-size:cover;background-position:center;
+color:white;padding:25px;border-radius:12px;cursor:pointer;transition:.3s;
+}
+.card:hover{transform:scale(1.05)}
+.card h3{color:#00e5ff}
+
+/* EXAM */
+#examSection{display:none}
+.question{
+background:white;padding:15px;margin-bottom:15px;border-radius:10px;
+box-shadow:0 4px 8px rgba(0,0,0,.1);
+}
+.option{
+background:#f1f1f1;padding:10px;margin:6px 0;border-radius:6px;cursor:pointer;
+}
+.option.selected{background:#c5cae9}
+
+#timer{
+font-size:22px;color:#1a237e;font-weight:bold;margin-bottom:15px;
+}
+
+/* RESULT */
+#resultSection{display:none;text-align:center}
+
+/* CERTIFICATE */
+#certificateSection{display:none;text-align:center}
+.certificate{
+background:#fffef8;
+border:6px solid #cfd8dc;   /* light grey */
+padding:50px 40px;
+border-radius:18px;
+margin:30px auto;
+max-width:850px;
+font-family:"Georgia", "Times New Roman", serif;
+position:relative;
+box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+
+.certificate:before{
+content:"";
+position:absolute;
+top:14px; left:14px; right:14px; bottom:14px;
+border:2px solid #e0e0e0;   /* very light border */
+border-radius:12px;
+}
+
+.certificate h1{
+font-size:38px;
+letter-spacing:2px;
+color:#1a237e;
+margin-bottom:10px;
+text-transform:uppercase;
+}
+
+.certificate h2{
+color:#283593;
+margin:12px 0;
+font-size:26px;
+}
+
+.cert-college{
+font-size:22px;
+font-weight:bold;
+color:#6a1b9a;
+margin-bottom:5px;
+}
+
+.cert-reg{
+font-size:16px;
+color:#444;
+margin-bottom:20px;
+}
+
+.name{
+font-size:34px;
+color:#000;
+font-weight:bold;
+margin:18px 0;
+text-decoration:underline;
+}
+
+.score{
+font-size:22px;
+color:#00695c;
+margin:15px 0;
+font-weight:600;
+}
+
+.cert-footer{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-top:40px;
+}
+
+.signature{
+text-align:center;
+}
+
+.signature img{
+width:130px;
+}
+
+.signature p{
+margin-top:5px;
+border-top:1px solid #000;
+padding-top:4px;
+font-size:16px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+<div class="login-box">
+<h2>Student Educational Login</h2>
+<input id="name" placeholder="Full Name">
+<input id="regno" placeholder="Registration Number">
+<input id="college" placeholder="College Name">
+<select id="degree">
+<option>B.Tech</option>
+<option>M.Tech</option>
+<option>MCA</option>
+</select>
+<input id="year" placeholder="Year of Passing">
+<button class="btn" onclick="login()">Login</button>
+</div>
+</div>
+
+<!-- HEADER -->
+<header id="header">
+<h2><span>Glow up</span></h2>
+<div style="display:flex;align-items:center;gap:10px;">
+<span id="userInfo"></span>
+
+<button id="homeBtn" onclick="goHome()"
+style="
+display:none;
+background:linear-gradient(135deg,#00c853,#64dd17);
+color:white;
+border:none;
+padding:8px 18px;
+border-radius:25px;
+cursor:pointer;
+font-weight:600;
+font-size:14px;
+font-family:'Poppins',sans-serif;
+box-shadow:0 3px 8px rgba(0,0,0,0.3);
+">
+Home
+</button>
+
+<button id="logoutBtn" onclick="logout()"
+style="
+background:linear-gradient(135deg,#00e5ff,#1de9b6);
+color:#002b36;
+border:none;
+padding:8px 18px;
+border-radius:25px;
+cursor:pointer;
+font-weight:600;
+font-size:14px;
+font-family:'Poppins',sans-serif;
+box-shadow:0 3px 8px rgba(0,0,0,0.3);
+">
+Logout
+</button>
+
+</div>
+</header>
+
+<!-- MAIN -->
+<div id="mainApp">
+<h2>Choose Your Subject</h2><br>
+<div class="subjects" id="subjectList"></div>
+
+<div id="examSection">
+<h2 id="examTitle"></h2>
+<div id="timer"></div>
+<div id="questions"></div>
+<button class="btn" onclick="submitExam()">Submit Exam</button>
+</div>
+
+<div id="resultSection"></div>
+
+<div id="certificateSection">
+<div id="certificateBox"></div>
+<button class="btn" onclick="downloadPDF()">Download Certificate PDF</button>
+</div>
+</div>
+
+<script>
+
+/* SUBJECTS */
+const subjects=[
+"C Language","C++","Java","Python",
+"Web Technology","Data Structures",
+"Deep Learning","Machine Learning","DBMS","Artificial Intelligence"
+];
+
+/* QUESTIONS */
+const questions={
+
+
+"C++":[
+{q:"C++ is?",o:["Procedural","OOP","Markup","Script"],a:1},
+{q:"Creator?",o:["Dennis","Bjarne","Guido","James"],a:1},
+{q:"Object keyword?",o:["new","class","make","malloc"],a:0},
+{q:"Destructor symbol?",o:["!","~","&","*"],a:1},
+{q:"Scope operator?",o:["::","..","->","##"],a:0},
+{q:"File ext?",o:[".c",".java",".cpp",".py"],a:2},
+{q:"OOP feature?",o:["Loop","Inheritance","Goto","Break"],a:1},
+{q:"Constructor?",o:["Class name","Any name","Delete","Free"],a:0},
+{q:"Many forms?",o:["Abstraction","Polymorphism","Encapsulation","Overload"],a:1},
+{q:"Supports?",o:["POP","OOP","Both","None"],a:2}
+],
+
+"Java":[
+{q:"Java is?",o:["Dependent","Independent","OS","None"],a:1},
+{q:"JVM means?",o:["Java VM","Java Virtual Machine","Joint VM","None"],a:1},
+{q:"Object create?",o:["new","make","this","class"],a:0},
+{q:"Start method?",o:["main","run","init","go"],a:0},
+{q:"Not keyword?",o:["class","static","String","void"],a:2},
+{q:"File ext?",o:[".js",".java",".class",".exe"],a:1},
+{q:"Primitive?",o:["int","float","String","double"],a:2},
+{q:"Java by?",o:["Google","Sun","IBM","Meta"],a:1},
+{q:"OOP?",o:["Yes","No","Maybe","None"],a:0},
+{q:"Package contains?",o:["Classes","Loops","OS","CPU"],a:0}
+],
+
+"Python":[
+{q:"Python is?",o:["Low","High","Mid","None"],a:1},
+{q:"Creator?",o:["Dennis","Guido","James","Bjarne"],a:1},
+{q:"Print?",o:["echo","cout","print","printf"],a:2},
+{q:"Comment?",o:["//","#","<!--","**"],a:1},
+{q:"Immutable?",o:["list","tuple","dict","set"],a:1},
+{q:"Ext?",o:[".pt",".py",".p",".python"],a:1},
+{q:"Loop?",o:["repeat","for","iterate","cycle"],a:1},
+{q:"Keyword?",o:["define","lambda","int","num"],a:1},
+{q:"Function?",o:["def","func","function","create"],a:0},
+{q:"Convert int?",o:["int()","str()","eval()","float()"],a:0}
+],
+
+"Web Technology":[
+{q:"HTML?",o:["Markup","Lang","DB","OS"],a:0},
+{q:"CSS for?",o:["Design","Logic","DB","OS"],a:0},
+{q:"JS runs in?",o:["Server","Browser","Kernel","CPU"],a:1},
+{q:"Anchor tag?",o:["<a>","<p>","<img>","<div>"],a:0},
+{q:"Frontend?",o:["HTML","PHP","SQL","Python"],a:0},
+{q:"Backend?",o:["CSS","JS","PHP","HTML"],a:2},
+{q:"Image tag?",o:["<img>","<pic>","<image>","<src>"],a:0},
+{q:"CSS stands?",o:["Cascading Style Sheets","Creative Style","Color System","None"],a:0},
+{q:"JS used for?",o:["Design","Structure","Interaction","Storage"],a:2},
+{q:"Not web?",o:["HTML","CSS","SQL","JS"],a:2}
+],
+
+"Data Structures":[
+{q:"Stack?",o:["FIFO","LIFO","Random","None"],a:1},
+{q:"Queue?",o:["FIFO","LIFO","Tree","Graph"],a:0},
+{q:"Linear?",o:["Tree","Graph","Array","Heap"],a:2},
+{q:"Nodes?",o:["Array","Linked List","Stack","Queue"],a:1},
+{q:"Binary children?",o:["1","2","3","4"],a:1},
+{q:"Non-linear?",o:["Array","Tree","Stack","Queue"],a:1},
+{q:"Fast search?",o:["Tree","Array","Stack","Queue"],a:0},
+{q:"LIFO?",o:["Stack","Queue","Tree","Graph"],a:0},
+{q:"FIFO?",o:["Stack","Queue","Tree","Graph"],a:1},
+{q:"Key-value?",o:["Map","Stack","Queue","List"],a:0}
+],
+
+"Deep Learning":[
+{q:"DL is part of?",o:["AI","DB","OS","CN"],a:0},
+{q:"Uses?",o:["NN","Rules","Tables","Files"],a:0},
+{q:"CNN for?",o:["Images","Text","Tables","OS"],a:0},
+{q:"RNN for?",o:["Text","Images","Tables","Design"],a:0},
+{q:"Framework?",o:["TensorFlow","MySQL","Linux","HTML"],a:0},
+{q:"Inspired by?",o:["Brain","Heart","CPU","OS"],a:0},
+{q:"Epoch?",o:["One pass","One neuron","One error","One loop"],a:0},
+{q:"Activation?",o:["ReLU","JOIN","WHERE","INSERT"],a:0},
+{q:"DL works on?",o:["Big data","Small","None","Manual"],a:0},
+{q:"Neuron is?",o:["Node","Pixel","CPU","RAM"],a:0}
+],
+
+"Machine Learning":[
+{q:"ML subset?",o:["AI","DB","OS","CN"],a:0},
+{q:"Supervised?",o:["Labeled","Unlabeled","None","Random"],a:0},
+{q:"Algorithm?",o:["KNN","HTML","CSS","SQL"],a:0},
+{q:"Overfitting?",o:["Bad on new data","Good","Fast","None"],a:0},
+{q:"Regression?",o:["Prediction","Delete","Search","Sort"],a:0},
+{q:"Classification?",o:["Labeling","Deleting","Moving","None"],a:0},
+{q:"Unsupervised?",o:["No labels","Wrong","Fast","None"],a:0},
+{q:"Model?",o:["Trained system","OS","DB","File"],a:0},
+{q:"ML works on?",o:["Data","Keyboard","CPU","RAM"],a:0},
+{q:"Not ML?",o:["HTML","KNN","SVM","CNN"],a:0}
+],
+
+"DBMS":[
+{q:"DBMS?",o:["Database system","Binary","Design","None"],a:0},
+{q:"SQL for?",o:["Database","OS","AI","Design"],a:0},
+{q:"Primary key?",o:["Unique","Duplicate","Null","None"],a:0},
+{q:"Retrieve?",o:["SELECT","INSERT","DELETE","DROP"],a:0},
+{q:"Delete table?",o:["DROP","DELETE","CLEAR","REMOVE"],a:0},
+{q:"Add data?",o:["INSERT","UPDATE","ALTER","TRUNCATE"],a:0},
+{q:"DB stores?",o:["Tables","Files","Programs","Apps"],a:0},
+{q:"Modify table?",o:["ALTER","UPDATE","DROP","SELECT"],a:0},
+{q:"SQL is?",o:["Query","Binary","Markup","Low"],a:0},
+{q:"Not DB?",o:["HTML","MySQL","Oracle","MongoDB"],a:0}
+],
+
+"Artificial Intelligence":[
+{q:"AI means?",o:["Artificial Intelligence","Auto Info","Applied","None"],a:0},
+{q:"Father?",o:["McCarthy","Turing","Dennis","Guido"],a:0},
+{q:"Goal?",o:["Smart machines","DB","Games","UI"],a:0},
+{q:"Chatbot?",o:["AI","OS","DB","CN"],a:0},
+{q:"AI works on?",o:["Rules & data","Keyboard","Mouse","Printer"],a:0},
+{q:"AI app?",o:["Alexa","Word","Excel","Paint"],a:0},
+{q:"Vision deals?",o:["Images","Sound","Tables","Text"],a:0},
+{q:"NLP?",o:["Natural Language Processing","Neural Loop","Net Logic","None"],a:0},
+{q:"Not AI?",o:["Browser","Robot","Chatbot","Expert system"],a:0},
+{q:"ML subset?",o:["AI","DB","OS","CN"],a:0}
+]
+};
+let currentSubject="", answers=[], timeLeft=3600, examTimer=null;
+
+
+/* LOGIN FIXED */
+function login(){
+const n = document.getElementById("name").value.trim();
+const r = document.getElementById("regno").value.trim();
+const c = document.getElementById("college").value.trim();
+const d = document.getElementById("degree").value;
+const y = document.getElementById("year").value.trim();
+
+if(n === "" || r === "" || c === "" || y === ""){
+    alert("Fill all details");
+    return;
+}
+
+localStorage.setItem("student", JSON.stringify({n,r,c,d,y}));
+
+document.getElementById("loginPage").style.display="none";
+document.getElementById("header").style.display="flex";
+document.getElementById("mainApp").style.display="block";
+
+document.getElementById("userInfo").innerText = n+" | "+d;
+
+loadSubjects();
+}
+
+
+function logout(){localStorage.clear();location.reload();}
+
+/* SUBJECTS */
+function loadSubjects(){
+subjectList.innerHTML="";
+subjects.forEach(s=>{
+let div=document.createElement("div");
+div.className="card";
+div.innerHTML=`<h3>${s}</h3><p>Start Exam</p>`;
+div.onclick=()=>startExam(s);
+subjectList.appendChild(div);
+});
+}
+
+/* EXAM */
+function startExam(sub){
+currentSubject=sub;
+answers=[];
+homeBtn.style.display="none";
+subjectList.style.display="none";
+examSection.style.display="block";
+examTitle.innerText=sub+" Exam";
+renderQuestions();
+startTimer();
+}
+
+function renderQuestions(){
+let html="";
+questions[currentSubject].forEach((q,i)=>{
+html+=`<div class="question">
+<h4>Q${i+1}. ${q.q}</h4>
+${q.o.map((op,j)=>`<div class="option" onclick="selectOption(${i},${j},this)">${op}</div>`).join("")}
+</div>`;
+});
+document.getElementById("questions").innerHTML = html;
+}
+
+
+function selectOption(qi,oi,el){
+answers[qi]=oi;
+el.parentElement.querySelectorAll(".option").forEach(o=>o.classList.remove("selected"));
+el.classList.add("selected");
+}
+
+/* TIMER */
+function startTimer(){
+
+  if(examTimer){
+    clearInterval(examTimer);
+  }
+
+  timeLeft = 3600; // 1 hour
+
+  examTimer = setInterval(function(){
+
+    let h = Math.floor(timeLeft / 3600);
+    let m = Math.floor((timeLeft % 3600) / 60);
+    let s = timeLeft % 60;
+
+    document.getElementById("timer").innerText =
+      "Time Left: " +
+      String(h).padStart(2,"0") + ":" +
+      String(m).padStart(2,"0") + ":" +
+      String(s).padStart(2,"0");
+
+    if(timeLeft <= 0){
+      clearInterval(examTimer);
+      submitExam();
+    }
+
+    timeLeft--;
+
+  },1000);
+}
+
+
+
+/* SUBMIT */
+let score=0;
+questions[currentSubject].forEach((q,i)=>{
+ if(answers[i]===undefined){
+   // no change
+ }
+ else if(answers[i]==q.a){
+   score += 1;
+ }
+ else{
+   score -= 0.25;   // negative marking
+ }
+});
+let status = score >= 5 ? "PASS" : "FAIL";
+
+document.getElementById("resultSection").innerHTML=`
+<h2>Result</h2>
+<h3>Marks: ${score.toFixed(2)} / 10</h3>
+<h2 style="color:${status==="PASS"?"green":"red"}">
+${status}
+</h2>
+<button class="btn" onclick="showCertificate(${score.toFixed(2)},'${status==="PASS"?"A":"Fail"}')">
+Generate Certificate
+</button>
+`;
+
+/* HOME */
+function goHome(){
+document.getElementById("homeBtn").style.display="none";
+resultSection.style.display="none";
+certificateSection.style.display="none";
+subjectList.style.display="grid";
+}
+
+/* CERTIFICATE */
+function showCertificate(score,grade,status){
+const user=JSON.parse(localStorage.getItem("student"));
+const certId="CERT-"+Math.floor(100000+Math.random()*900000);
+
+document.getElementById("resultSection").style.display="none";
+document.getElementById("certificateSection").style.display="block";
+
+document.getElementById("certificateBox").innerHTML=`
+<div class="certificate" id="cert">
+
+<h1>Certificate of Achievement</h1>
+
+<div class="cert-college">Vignan University</div>
+<div class="cert-reg">College Registration No: 231fa07081</div>
+
+<p>This is proudly presented to</p>
+
+<div class="name">${user.n}</div>
+<p><b>Registration No:</b> ${user.r}</p>
+
+
+
+<p>for successfully completing the examination in</p>
+
+<h2>${currentSubject}</h2>
+
+<div class="score">
+Marks: ${score} / 10 <br>
+Grade: ${grade} <br>
+Status: <b style="color:${status==="FAIL"?"red":"green"}">${status}</b>
+</div>
+
+
+<p>Certificate ID: <b>${certId}</b></p>
+<p>Date: ${new Date().toDateString()}</p>
+
+<div class="cert-footer">
+<div>
+<b>Head of Department</b><br>
+Vignan University
+</div>
+
+<div class="signature">
+<img src="signature.png">
+<p>Authorized Signatory</p>
+</div>
+</div>
+</div>
+`;
+}
+
+/* PDF */
+function downloadPDF(){
+html2pdf().from(document.getElementById("cert")).save("Glow up Certificate.pdf");
+}
+/* ✅ SUBMIT EXAM FUNCTION — ADD ONLY THIS */
+function submitExam(){
+
+if(examTimer){
+  clearInterval(examTimer);
+}
+
+let score = 0;
+
+questions[currentSubject].forEach((q,i)=>{
+ if(answers[i] === undefined){
+   // unanswered = 0
+ }
+ else if(answers[i] == q.a){
+   score += 1;      // +1 correct
+ }
+ else{
+   score -= 0.25;   // -0.25 wrong
+ }
+});
+
+if(score < 0) score = 0; // avoid negative total
+
+let status = "FAIL";
+let grade  = "F";
+
+if(score >= 8){
+  status = "PASS"; grade = "A+";
+}
+else if(score >= 6){
+  status = "PASS"; grade = "A";
+}
+else if(score >= 5){
+  status = "PASS"; grade = "B";
+}
+else if(score >= 4){
+  status = "PASS"; grade = "C";
+}
+
+document.getElementById("examSection").style.display="none";
+document.getElementById("resultSection").style.display="block";
+document.getElementById("homeBtn").style.display="inline-block";
+
+document.getElementById("resultSection").innerHTML = `
+<h2>Result</h2>
+<h3>Marks: ${score.toFixed(2)} / 10</h3>
+<h3>Grade: ${grade}</h3>
+<h2 style="color:${status==="PASS"?"green":"red"}">${status}</h2>
+
+<p style="font-size:17px;">
+Correct: +1 | Wrong: -0.25 | Unanswered: 0
+</p>
+<br>
+
+<button class="btn" onclick="showCertificate('${score.toFixed(2)}','${grade}','${status}')">
+Generate Certificate
+</button>
+`;
+}
+
+</script>
+</body>
+</html>
